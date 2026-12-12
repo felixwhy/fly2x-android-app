@@ -28,9 +28,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
-
-      - name: Install Android SDK components
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+        with:
+          packages: 'platform-tools platforms;android-37 build-tools;36.0.0'
 
       - name: Decode release signing files
         if: ${{ env.KEYSTORE_BASE64 != '' && env.KEYSTORE_PROPERTIES_BASE64 != '' }}
