@@ -47,7 +47,7 @@ class Fly2xApiTest {
     fun readsAllPagesForTheSelectedDay() = runBlocking {
         responseForPage = { page ->
             if (page == 1) {
-                """{"data":[{"date":"$date","metric":"screen_time_total"},{"date":"$date","metric":"steps"}],"meta":{"last_page":2}}"""
+                """{"data":[{"date":"$date","metric":"screen_time_total","value":385},{"date":"$date","metric":"steps","value":"9820"}],"meta":{"last_page":2}}"""
             } else {
                 """{"data":[{"date":"$date","metric":"screen_zhihu"}],"meta":{"last_page":2}}"""
             }
@@ -57,6 +57,9 @@ class Fly2xApiTest {
 
         assertEquals(3, entries.size)
         assertEquals(2, entries.countScreenTimeEntries(date))
+        assertEquals(385.0, entries.valueFor(date, "screen_time_total")!!, 0.0)
+        assertEquals(9820.0, entries.valueFor(date, "steps")!!, 0.0)
+        assertEquals(null, entries.valueFor(date, "screen_zhihu"))
         assertEquals(listOf("1", "2"), requests.map { it.query["page"] })
         assertTrue(requests.all { it.query["from"] == date && it.query["to"] == date })
         assertTrue(requests.all { it.authorization == "Bearer test-token" && it.method == "GET" })

@@ -1,10 +1,15 @@
 package com.fly2x.metrics.data.remote
 
-/** 服务器已存在的一条记录（只关心日期与指标 key）。 */
+/** 服务器已存在的一条记录；读取时保留数值，供锻炼页回填。 */
 data class ServerEntry(
     val date: String,
     val metric: String,
+    val value: Double? = null,
 )
+
+/** 取指定日期与指标 key 的服务器数值；不存在或无有效数值时返回 null。 */
+fun Iterable<ServerEntry>.valueFor(date: String, metric: String): Double? =
+    firstOrNull { it.date == date && it.metric == metric }?.value
 
 /** 统计指定日期的屏幕时间记录，兼容应用映射使用自定义指标 key。 */
 fun Iterable<ServerEntry>.countScreenTimeEntries(date: String, mappedMetricKeys: Set<String> = emptySet()): Int =

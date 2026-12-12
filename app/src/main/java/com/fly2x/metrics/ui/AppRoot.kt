@@ -34,6 +34,7 @@ import com.fly2x.metrics.ui.dashboard.DashboardViewModel
 import com.fly2x.metrics.ui.settings.SettingsScreen
 import com.fly2x.metrics.ui.settings.SettingsViewModel
 import com.fly2x.metrics.ui.workout.WorkoutScreen
+import com.fly2x.metrics.ui.workout.WorkoutViewModel
 
 private val WorkoutIcon: ImageVector = ImageVector.Builder(
     name = "Workout",
@@ -74,9 +75,11 @@ fun AppRoot(
     val factory = remember(container) { AppViewModelFactory(container) }
     val dashboardViewModel: DashboardViewModel = viewModel(factory = factory)
     val settingsViewModel: SettingsViewModel = viewModel(factory = factory)
+    val workoutViewModel: WorkoutViewModel = viewModel(factory = factory)
 
     val dashboardState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val workoutState by workoutViewModel.uiState.collectAsStateWithLifecycle()
 
     var destination by rememberSaveable { mutableStateOf(AppDestination.Dashboard) }
 
@@ -123,11 +126,12 @@ fun AppRoot(
                     )
 
                     AppDestination.Workout -> WorkoutScreen(
-                        squats = dashboardState.squats,
-                        pushUps = dashboardState.pushUps,
-                        onCountChange = { kind, value ->
-                            dashboardViewModel.setWorkoutCount(kind, value)
-                        },
+                        state = workoutState,
+                        onCountChange = workoutViewModel::setWorkoutCount,
+                        onPreviousDay = workoutViewModel::previousDay,
+                        onNextDay = workoutViewModel::nextDay,
+                        onRefresh = workoutViewModel::refreshFromServer,
+                        onDismissMessage = workoutViewModel::clearMessage,
                     )
 
                     AppDestination.Settings -> SettingsScreen(

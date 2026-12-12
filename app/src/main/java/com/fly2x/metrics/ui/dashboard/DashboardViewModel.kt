@@ -17,7 +17,6 @@ import com.fly2x.metrics.domain.SyncResult
 import com.fly2x.metrics.domain.label
 import com.fly2x.metrics.ui.components.MetricRowUi
 import com.fly2x.metrics.ui.components.StatusTone
-import com.fly2x.metrics.ui.workout.WorkoutKind
 import com.fly2x.metrics.util.DateUtils
 import com.fly2x.metrics.util.Formatters
 import java.time.LocalDate
@@ -54,8 +53,6 @@ data class DashboardUiState(
     val showManualSheet: Boolean = false,
     val manualDate: LocalDate = previewDate,
     val manualEntry: ManualEntry = ManualEntry(),
-    val squats: String = "",
-    val pushUps: String = "",
     val settings: AppSettings = AppSettings(),
     val usagePermissionGranted: Boolean = false,
     val afterGate: Boolean = DateUtils.isAfterSyncGate(),
@@ -122,7 +119,6 @@ class DashboardViewModel(private val container: AppContainer) : ViewModel() {
     fun refresh() {
         refreshJob?.cancel()
         val date = _uiState.value.previewDate
-        loadWorkoutCounts(date)
         _uiState.update { it.copy(loading = true, afterGate = DateUtils.isAfterSyncGate()) }
         refreshServerScreenCount()
         refreshJob = viewModelScope.launch {
@@ -289,43 +285,6 @@ class DashboardViewModel(private val container: AppContainer) : ViewModel() {
 
     fun closeManualSheet() {
         _uiState.update { it.copy(showManualSheet = false) }
-    }
-
-    /** 锻炼页输入变化时调用：更新 UI 并持久化到当天手动补录记录，供同步一并上传。 */
-    fun setWorkoutCount(kind: WorkoutKind, value: String) {
-        if (value.isNotEmpty() && value.toIntOrNull() == null) return
-        _uiState.update {
-            when (kind) {
-                WorkoutKind.SQUATS -> it.copy(squats = value)
-                WorkoutKind.PUSH_UPS -> it.copy(pushUps = value)
-            }
-        }
-        val date = _uiState.value.previewDate.toString()
-        viewModelScope.launch {
-            workoutMutex.withLock {
-                val entry = runCatching { container.manualEntryStore.entry(date) }.getOrNull() ?: ManualEntry()
-                val updated = when (kind) {
-                    WorkoutKind.SQUATS -> entry.copy(squats = value.toIntOrNull())
-                    WorkoutKind.PUSH_UPS -> entry.copy(pushUps = value.toIntOrNull())
-                }.copy(updatedAt = System.currentTimeMillis())
-                runCatching { container.manualEntryStore.save(date, updated) }
-            }
-        }
-    }
-
-    fun clearWorkoutCount(kind: WorkoutKind) = setWorkoutCount(kind, "")
-
-    private fun loadWorkoutCounts(date: LocalDate) {
-        viewModelScope.launch {
-            val entry = runCatching { container.manualEntryStore.entry(date.toString()) }.getOrNull()
-            if (_uiState.value.previewDate != date) return@launch
-            _uiState.update {
-                it.copy(
-                    squats = entry?.squats?.toString().orEmpty(),
-                    pushUps = entry?.pushUps?.toString().orEmpty(),
-                )
-            }
-        }
     }
 
     fun saveManualEntry(entry: ManualEntry, syncAfterSave: Boolean) {

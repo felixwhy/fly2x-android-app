@@ -150,7 +150,13 @@ class Fly2xApi(
                 val item = data.optJSONObject(index) ?: continue
                 val metric = item.optString("metric")
                 if (metric.isBlank()) continue
-                add(ServerEntry(date = item.optString("date"), metric = metric))
+                val rawValue = item.opt("value")
+                val value = when (rawValue) {
+                    is Number -> rawValue.toDouble().takeIf { it.isFinite() }
+                    is String -> rawValue.toDoubleOrNull()?.takeIf { it.isFinite() }
+                    else -> null
+                }
+                add(ServerEntry(date = item.optString("date"), metric = metric, value = value))
             }
         }
     }.getOrElse {
