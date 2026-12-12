@@ -70,7 +70,7 @@
 
 `keystore.properties` 中的 `storeFile` 保持为 `keystore/fly2x-release.p12`；这两个 Secret 一旦配置，后续 CI 构建会自动使用正式签名。
 
-**如果提示缺少 SDK Platform 36**：本工程用 37 编译、target 36，正常不需要。真遇到时在 `SDK Manager → SDK Platforms` 勾选 Android 16 (API 36) 安装即可。
+**如果提示缺少 SDK Platform 36/37**：本工程用 API 37 编译、target 36；在 `SDK Manager → SDK Platforms` 勾选 Android 16 (API 36) 与 Android 17 (API 37) 安装即可。
 
 ---
 

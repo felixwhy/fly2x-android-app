@@ -29,7 +29,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-37 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.0 build-tools;36.0.0'
 
       - name: Decode release signing files
         if: ${{ env.KEYSTORE_BASE64 != '' && env.KEYSTORE_PROPERTIES_BASE64 != '' }}

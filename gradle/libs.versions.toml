@@ -1,5 +1,5 @@
 [versions]
-# 构建工具链：与本机 Android Studio 2026.2.1 / JBR 25 / SDK 37 对齐
+# 构建工具链：与 Android Studio 2026.2.1 / JBR 25 / SDK 37.0 对齐
 agp = "9.4.1"
 # AGP 9.4 内置 Kotlin 版本；Compose 编译器插件必须与之一致
 kotlin = "2.3.21"
