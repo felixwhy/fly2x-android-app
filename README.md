@@ -54,6 +54,13 @@
 
 推送到 `main`、提交 PR 或手动触发 workflow_dispatch 时，`.github/workflows/build-apk.yml` 会执行 `:app:assembleRelease`，并把 APK 作为 Artifact 上传。默认不配置签名 Secrets 时使用 debug 签名，方便直接安装测试。
 
+打 `v*` tag（例如 `v1.0.0`）时，工作流会先校验 tag 与 `app/build.gradle.kts` 中的 `versionName` 一致，再把 APK 上传到同名的 GitHub Release。普通 push 到 `main` 只更新 Artifact，不会创建 Release。每次发版还要递增 `versionCode`，否则 Android 不允许覆盖安装升级：
+
+```bash
+git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0
+```
+
 如需 CI 产出正式签名包，在 GitHub 仓库 `Settings → Secrets and variables → Actions → New repository secret` 添加两个 Secret：
 
 | Secret 名称 | 内容 |
