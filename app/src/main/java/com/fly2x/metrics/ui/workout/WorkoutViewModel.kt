@@ -32,7 +32,7 @@ data class WorkoutUiState(
     val dateLabel: String get() = DateUtils.formatDate(date)
     val weekdayLabel: String get() = DateUtils.formatWeekday(date)
     val canGoOlder: Boolean get() = date.isAfter(DateUtils.yesterday().minusDays(6))
-    val canGoNewer: Boolean get() = date.isBefore(DateUtils.yesterday())
+    val canGoNewer: Boolean get() = date.isBefore(DateUtils.today())
     val sourceLabel: String
         get() = when (source) {
             WorkoutDataSource.NONE -> "该日期暂无数据"
@@ -116,7 +116,7 @@ class WorkoutViewModel(private val container: AppContainer) : ViewModel() {
         val current = _uiState.value.date
         val target = current.plusDays(days)
         val oldest = DateUtils.yesterday().minusDays(6)
-        val newest = DateUtils.yesterday()
+        val newest = DateUtils.today()
         if (target == current || target.isBefore(oldest) || target.isAfter(newest)) return
         _uiState.update { it.copy(date = target, source = WorkoutDataSource.NONE, message = null) }
         loadDate(target)
